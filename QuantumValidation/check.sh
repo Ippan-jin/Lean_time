@@ -6,8 +6,12 @@ QV_LEAN_ROOT="$(cd -- "$QV_SCRIPT_DIR/.." && pwd)"
 QV_CACHE_ROOT="$QV_LEAN_ROOT/.cache/quantum-validation"
 QV_REPO_ROOT="$QV_CACHE_ROOT/repos"
 QV_LOG_ROOT="$QV_CACHE_ROOT/logs"
-QV_ELAN_ROOT="$QV_LEAN_ROOT/.elan"
+QV_ELAN_ROOT="${QV_ELAN_ROOT:-${ELAN_HOME:-}}"
 QV_XDG_CACHE="$QV_LEAN_ROOT/.cache"
+
+if [[ -z "$QV_ELAN_ROOT" && -d "$QV_LEAN_ROOT/.elan" ]]; then
+  QV_ELAN_ROOT="$QV_LEAN_ROOT/.elan"
+fi
 
 QV_LEAN_QIT_URL="https://github.com/QuAIR/Lean-QIT.git"
 QV_LEAN_QIT_COMMIT="48d45151754c3f6a5c2c4a46d639526e41bd7456"
@@ -24,33 +28,78 @@ usage() {
     "" \
     "Environment:" \
     "  QV_OFFLINE=1     Never clone or fetch; require cached pinned checkouts." \
-    "  QV_SKIP_CACHE=1  Skip 'lake exe cache get' for external repositories."
+    "  QV_SKIP_CACHE=1  Skip 'lake exe cache get' for external repositories." \
+    "  QV_ELAN_ROOT     Optional elan home; defaults to ELAN_HOME or .elan/." \
+    "  QV_LAKE_BIN      Optional explicit path to the lake executable." \
+    "  QV_ELAN_BIN      Optional explicit path to the elan executable."
+}
+
+resolve_lake() {
+  if [[ -n "${QV_LAKE_BIN:-}" ]]; then
+    printf '%s\n' "$QV_LAKE_BIN"
+  elif [[ -n "$QV_ELAN_ROOT" && -x "$QV_ELAN_ROOT/bin/lake" ]]; then
+    printf '%s\n' "$QV_ELAN_ROOT/bin/lake"
+  elif command -v lake >/dev/null 2>&1; then
+    command -v lake
+  else
+    printf '%s\n' \
+      "lake not found; set QV_LAKE_BIN or make lake available on PATH" >&2
+    return 2
+  fi
+}
+
+resolve_elan() {
+  if [[ -n "${QV_ELAN_BIN:-}" ]]; then
+    printf '%s\n' "$QV_ELAN_BIN"
+  elif [[ -n "$QV_ELAN_ROOT" && -x "$QV_ELAN_ROOT/bin/elan" ]]; then
+    printf '%s\n' "$QV_ELAN_ROOT/bin/elan"
+  elif command -v elan >/dev/null 2>&1; then
+    command -v elan
+  else
+    printf '%s\n' \
+      "elan not found; set QV_ELAN_BIN or make elan available on PATH" >&2
+    return 2
+  fi
 }
 
 qv_lake() {
   local repo_path="$1"
   shift
+  local lake_bin
+  lake_bin="$(resolve_lake)"
   (
     cd "$repo_path"
-    env \
-      ELAN_HOME="$QV_ELAN_ROOT" \
-      XDG_CACHE_HOME="$QV_XDG_CACHE" \
-      "$QV_ELAN_ROOT/bin/lake" "$@"
+    if [[ -n "$QV_ELAN_ROOT" ]]; then
+      env \
+        ELAN_HOME="$QV_ELAN_ROOT" \
+        XDG_CACHE_HOME="$QV_XDG_CACHE" \
+        "$lake_bin" "$@"
+    else
+      env XDG_CACHE_HOME="$QV_XDG_CACHE" "$lake_bin" "$@"
+    fi
   )
+}
+
+qv_elan() {
+  local elan_bin
+  elan_bin="$(resolve_elan)"
+  if [[ -n "$QV_ELAN_ROOT" ]]; then
+    env ELAN_HOME="$QV_ELAN_ROOT" "$elan_bin" "$@"
+  else
+    "$elan_bin" "$@"
+  fi
 }
 
 ensure_toolchain() {
   local repo_path="$1"
   local toolchain
   toolchain="$(tr -d '\r\n' < "$repo_path/lean-toolchain")"
-  if ! env ELAN_HOME="$QV_ELAN_ROOT" \
-      "$QV_ELAN_ROOT/bin/elan" toolchain list | rg -Fxq "$toolchain"; then
+  if ! qv_elan toolchain list | rg -Fxq "$toolchain"; then
     if [[ "${QV_OFFLINE:-0}" == "1" ]]; then
       printf 'missing toolchain in offline mode: %s\n' "$toolchain" >&2
       return 2
     fi
-    env ELAN_HOME="$QV_ELAN_ROOT" \
-      "$QV_ELAN_ROOT/bin/elan" toolchain install "$toolchain"
+    qv_elan toolchain install "$toolchain"
   fi
 }
 
@@ -111,16 +160,18 @@ prepare_external() {
 }
 
 run_local() {
-  printf '%s\n' "== local pseudo-entropy contract =="
+  printf '%s\n' "== local proof integrity and pseudo-entropy contract =="
   "$QV_SCRIPT_DIR/audit_lean.py" \
-    "$QV_LEAN_ROOT/LeanPlayground/QuantumValidation" \
-    "$QV_LEAN_ROOT/LeanPlayground/ConeGauge/Photonic" \
-    "$QV_LEAN_ROOT/LeanPlayground/ConeGauge/Examples/PhotonicImaginaryGauge.lean" \
-    "$QV_LEAN_ROOT/LeanPlayground/ConformalSigma" \
-    "$QV_LEAN_ROOT/LeanPlayground/TwoTime/CurvedBackground.lean" \
+    "$QV_LEAN_ROOT/LeanPlayground" \
     "$QV_SCRIPT_DIR/Adapters/LocalContract.lean" \
     --fail-on-findings
-  qv_lake "$QV_LEAN_ROOT" build LeanPlayground.QuantumValidation
+  qv_lake "$QV_LEAN_ROOT" build \
+    LeanPlayground.QuantumValidation \
+    LeanPlayground.ClosedString.Specification \
+    LeanPlayground.ConeGauge.Photonic \
+    LeanPlayground.ConeGauge.Examples.PhotonicImaginaryGauge \
+    LeanPlayground.ConformalSigma \
+    LeanPlayground.TwoTime
   run_adapter \
     "local" \
     "$QV_LEAN_ROOT" \
