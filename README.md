@@ -1,5 +1,9 @@
 # LeanPlayground
 
+[![Lean build](https://github.com/Ippan-jin/Lean_time/actions/workflows/lean-build.yml/badge.svg?branch=main&event=push)](https://github.com/Ippan-jin/Lean_time/actions/workflows/lean-build.yml)
+[![Proof audit](https://github.com/Ippan-jin/Lean_time/actions/workflows/proof-audit.yml/badge.svg?branch=main&event=push)](https://github.com/Ippan-jin/Lean_time/actions/workflows/proof-audit.yml)
+[![Docs](https://github.com/Ippan-jin/Lean_time/actions/workflows/docs.yml/badge.svg?branch=main&event=push)](https://github.com/Ippan-jin/Lean_time/actions/workflows/docs.yml)
+
 Internal-time terminology follows the 2026-07-22 coordinate-origin semantics:
 a zero pseudo-entropy imaginary part is an origin reading, not absence of a
 clock. Canonical APIs distinguish nonzero readings, global coordinates, and
