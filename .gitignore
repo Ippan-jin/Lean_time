@@ -1,0 +1,8 @@
+.elan/
+.cache/
+.lake/
+build/
+*.olean
+*.ilean
+*.c
+/.lake
