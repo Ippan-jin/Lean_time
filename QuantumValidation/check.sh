@@ -165,7 +165,13 @@ run_local() {
     "$QV_LEAN_ROOT/LeanPlayground" \
     "$QV_SCRIPT_DIR/Adapters/LocalContract.lean" \
     --fail-on-findings
-  qv_lake "$QV_LEAN_ROOT" build LeanPlayground.QuantumValidation
+  qv_lake "$QV_LEAN_ROOT" build \
+    LeanPlayground.QuantumValidation \
+    LeanPlayground.ClosedString.Specification \
+    LeanPlayground.ConeGauge.Photonic \
+    LeanPlayground.ConeGauge.Examples.PhotonicImaginaryGauge \
+    LeanPlayground.ConformalSigma \
+    LeanPlayground.TwoTime
   run_adapter \
     "local" \
     "$QV_LEAN_ROOT" \
