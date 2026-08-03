@@ -66,29 +66,10 @@ jobs:
           test -s docbuild/.lake/build/doc/find/index.html
           test -s docbuild/.lake/build/doc/LeanPlayground.html
 
-      - name: Upload GitHub Pages artifact
+      # Keep a downloadable artifact while deployment is intentionally disabled:
+      # the uncompressed site exceeds GitHub Pages' 1 GB published-site limit.
+      - name: Upload documentation artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: docbuild/.lake/build/doc
           retention-days: 1
-
-  deploy:
-    name: Deploy Docs
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: docs
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
