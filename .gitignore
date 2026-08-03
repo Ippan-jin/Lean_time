@@ -6,3 +6,24 @@ build/
 *.ilean
 *.c
 /.lake
+
+# Operating-system and editor metadata
+.DS_Store
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+credentials
+credentials.*
+
+# Private keys and signing material
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519

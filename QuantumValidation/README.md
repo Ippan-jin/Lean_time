@@ -13,7 +13,7 @@
 | Lean-Quantum | 4.29.0-rc6 | `e8603bc958f7f1fa47d26d1b781db4cd69800679` | 非負作用素上の sandwiched Rényi DPI |
 | TNLean | 4.32.0 | `eb619d24829577f056e3003e94898083bafb89c3` | MPS 基本定理と `D²` spanning bound |
 
-外部 checkout とログは `Lean/.cache/quantum-validation/` に置かれ、Git には
+外部 checkout とログは `.cache/quantum-validation/` に置かれ、Git には
 追加されない。
 
 ## 実行
@@ -21,7 +21,6 @@
 最小のローカル検査:
 
 ```sh
-cd /path/to/Lean_time
 ./QuantumValidation/check.sh local
 ```
 

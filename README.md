@@ -7,7 +7,8 @@
 Internal-time terminology follows the 2026-07-22 coordinate-origin semantics:
 a zero pseudo-entropy imaginary part is an origin reading, not absence of a
 clock. Canonical APIs distinguish nonzero readings, global coordinates, and
-unwrapped progressing phase clocks. See `../INTERNAL_TIME_COORDINATE_SEMANTICS_JA.md`.
+unwrapped progressing phase clocks. The relevant definitions and guarded
+results are described in the sections below.
 
 Lean 4 + Mathlib の対話検証用プロジェクトです。
 
@@ -63,18 +64,19 @@ trace-one 性により擬エントロピーは `-2πi` 変わります。した�
 正向き一周に対応する擬エントロピー phase winding は `-1` で、逆経路では
 `+1` です。これは一周期の正味増分であり、経路途中の単調性は主張しません。
 
-この環境では `elan` をワークスペース内の `.elan/` に入れているため、コマンドは `ELAN_HOME` を指定して実行します。
+`lean-toolchain` が使用するLean toolchainを固定します。あらかじめ `elan` を導入し、
+`lake` を `PATH` から実行できる状態にしてください。
 
 ## Commands
 
 ```sh
-cd /path/to/Lean_time
+git clone https://github.com/Ippan-jin/Lean_time.git
+cd Lean_time
 
-env ELAN_HOME="$PWD/.elan" "$PWD/.elan/bin/lean" --version
-env ELAN_HOME="$PWD/.elan" "$PWD/.elan/bin/lake" --version
-env ELAN_HOME="$PWD/.elan" XDG_CACHE_HOME="$PWD/.cache" "$PWD/.elan/bin/lake" exe cache get
-env ELAN_HOME="$PWD/.elan" "$PWD/.elan/bin/lake" env lean LeanPlayground/Basic.lean
-env ELAN_HOME="$PWD/.elan" "$PWD/.elan/bin/lake" build
+lake --version
+lake exe cache get
+lake env lean LeanPlayground/Basic.lean
+lake build
 ```
 
 `LeanPlayground/Basic.lean` に命題や途中証明を書き、`lake env lean LeanPlayground/Basic.lean` で検証しながら進めます。
