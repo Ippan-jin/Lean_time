@@ -3,8 +3,12 @@ name: Docs
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - README.md
   pull_request:
     branches: [main]
+    paths-ignore:
+      - README.md
   workflow_dispatch:
 
 permissions: {}
@@ -17,7 +21,8 @@ jobs:
   docs:
     name: Docs
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # Direct doc-gen4 currently takes about 140 minutes on a hosted runner.
+    timeout-minutes: 240
     permissions:
       contents: read
 

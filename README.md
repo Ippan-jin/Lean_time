@@ -12,6 +12,50 @@ results are described in the sections below.
 
 Lean 4 + Mathlib の対話検証用プロジェクトです。
 
+## 主要結果の形式的位置づけ
+
+Lean が検査するのは、形式化された定義と明示された仮定から結論が導かれることです。
+物理的解釈の妥当性や経験的な適用可能性を、それ自体で保証するものではありません。
+この違いを明確にするため、主要結果を次のラベルで分類します。ラベルは相互排他的ではなく、
+たとえば具体模型で直接証明した no-go 定理には `[direct][toy][no-go]` を付けます。
+前の三つは形式的な導出状態、後の二つは適用範囲または結果の役割を表します。
+
+- `[direct]`: 定義と表示された数学的前提から、このリポジトリ内で証明項を構成しています。
+  結論そのものを要求する専用の契約フィールドを単に参照する場合は含めません。
+- `[contract]`: 数学的・物理的性質の証明を structure のフィールドとして受け取ります。
+  これは `sorry`、`admit`、Lean の `axiom` ではなく、structure の実例を作る側に
+  証明を要求する明示的な入力です。ただし、その性質自体を本リポジトリが一般に導出した
+  ことは意味しません。
+- `[conditional]`: bridge、branch compatibility、境界条件などの追加仮定を明示的に
+  受け取り、その下で結論を証明しています。このラベルの定理もLeanによる検査対象です。
+- `[toy]`: 有限次元、具体パラメータ、または簡略化した模型における実現です。
+  形式的な証明の厳密さが低いという意味ではありません。
+- `[no-go]`: 表示された仮定の下で、より強い主張や同一視が成立しないことを証明します。
+  模型全体の不可能性を主張するものではありません。
+
+以下は代表的な宣言の一覧です。分類はモジュール全体ではなく、表に挙げた結果ごとに
+適用されます。正確な量化と仮定はリンク先の型を参照してください。
+
+| 分野 | 主要結果 | 形式上 | 範囲・役割 | 明示的な入力 | Lean 宣言 |
+| --- | --- | --- | --- | --- | --- |
+| Winding cover | 位相円の恒等写像には連続な大域実数 lift が存在しない | `[direct]` | `[no-go]` | 位相円とその生成 loop | [`identityWrappedPhase_no_globalLift`](LeanPlayground/ConeGauge/Entropy/PhaseCover.lean) |
+| Winding cover | 被覆上の実数時間は基底状態上の観測量へ因子化しない | `[direct]` | `[no-go]` | pullback cover の異なる deck sheet | [`unwrappedTime_not_factorsThroughBase`](LeanPlayground/ConeGauge/Entropy/PhaseCover.lean) |
+| Spectral monodromy | 半径1の二固有値軌道の擬エントロピー winding は `-1` | `[direct]` | `[toy]` | trace-one 二固有値模型、選択した連続 log lift | [`unitRadiusMonodromy_entropyWinding`](LeanPlayground/QuantumValidation/ToySpectrumMonodromy.lean) |
+| Conformal sigma model | 境界流束零または閉世界体積の下で作用の無限小変分が零 | `[conditional]` | 抽象模型 | `[contract]`として与える世界体積演算、標的条件、変分分解、境界条件 | [`actionDerivative_eq_zero_of_boundary`](LeanPlayground/ConformalSigma/Bosonic.lean) / [`action_hasDerivAt_zero_of_closed`](LeanPlayground/ConformalSigma/Bosonic.lean) |
+| Information geometry | 有限確率写像で Fisher--Rao 距離は増加しない | `[direct]` | 有限確率空間 | `FiniteStochasticMap` | [`fisherDistance_mapProbability_le`](LeanPlayground/InformationGeometry/ClosedSimplex.lean) |
+| Information geometry | 一般の可算確率 kernel に対するデータ処理不等式 | `[contract]` | 可算確率空間 | 総和可能性を含む可算 kernel の証明付き入力 | [`CountableDataProcessingContract`](LeanPlayground/InformationGeometry/Countable.lean) |
+| Information geometry / 2T | 正の位置ポテンシャル上には第一 2T null 制約を含む制約点がない | `[conditional]` | `[no-go]` | 正値性、およびbridge版では `InformationCurvedSp2Bridge` | [`no_curved_constraints_of_potential_pos`](LeanPlayground/InformationGeometry/ClosedHomothetyBridge.lean) |
+| Closed string | 円 T 双対で左運動量を保存し、右運動量を符号反転する | `[direct]` | 具体円模型 | 正の `alphaPrime` と半径 | [`leftMomentum_dual_tDual`](LeanPlayground/ClosedString/Circle.lean) / [`rightMomentum_dual_tDual`](LeanPlayground/ClosedString/Circle.lean) |
+| Closed string / Bars | T-odd 位相を純粋な symplectic intertwining のみで同一視すると位相は零 | `[conditional]` | `[no-go]` | `SymplecticOnlyPhaseRealization` と Bars--DFT intertwiner | [`rightMovingTheta_eq_zero`](LeanPlayground/ClosedString/PhaseRealization.lean) |
+| Two-time physics | 2T制約から軌道 Clifford 関係を導く | `[direct]` | 抽象代数 | `TwoTimeMetric` 上の制約を満たす phase point | [`specification_constraints_give_clifford_relations`](LeanPlayground/TwoTime/Specification.lean) |
+| Two-time physics | CP反転で擬エントロピーの実部は偶、虚部は奇 | `[conditional]` | 抽象 bridge | `[contract]`として与える spin-holonomy realization と branch compatibility | [`specification_cp_pseudoEntropy_symmetry`](LeanPlayground/TwoTime/Specification.lean) |
+| Two-time physics | 単一の分解可能軌道二形式の三次 Levi--Civita pseudoscalar は零 | `[direct]` | `[no-go]` | 6次元の向き付き 2T phase space | [`single_decomposable_pseudoscalar_eq_zero`](LeanPlayground/TwoTime/LeviCivitaInvariant.lean) |
+| Two-time physics | 三つの異なる具体軌道二形式では同じ縮約が非零になり得る | `[direct]` | `[toy]` | 明示した6次元の三軌道例 | [`three_bivector_example_contraction_ne_zero`](LeanPlayground/TwoTime/LeviCivitaInvariant.lean) |
+
+したがって、CIの `Lean build` と `Proof audit` が成功していることと、ある結果が
+`[contract]` または `[conditional]` に分類されることは両立します。前者は証明項と
+依存 axiom の機械検査、後者は主張の前提と適用範囲の説明です。
+
 ## Winding-resolved internal time
 
 周期位相から得る内的時間は、基底状態上の単一値実関数とは限りません。
